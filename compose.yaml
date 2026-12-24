@@ -1,0 +1,14 @@
+services:
+  spulenwerk:
+    build: .
+    # Nach der ersten Veröffentlichung statt "build": / After the first release instead of "build":
+    # image: ghcr.io/NAME/spulenwerk:latest
+    container_name: spulenwerk
+    restart: unless-stopped
+    ports:
+      - "5180:5180"
+    volumes:
+      - spulenwerk:/data
+
+volumes:
+  spulenwerk:

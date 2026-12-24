@@ -1,0 +1,5 @@
+#!/bin/sh
+# Startet Spulenwerk aus diesem Ordner. Weitere Aufrufe: ./spulenwerk --reset-password
+d=$(dirname "$(readlink -f "$0")")
+export SPULENWERK_DATEN="${SPULENWERK_DATEN:-${XDG_DATA_HOME:-$HOME/.local/share}/spulenwerk}"
+exec "$d/node" "$d/app/server.mjs" "$@"
