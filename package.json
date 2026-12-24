@@ -3,13 +3,13 @@
 	"version": "1.0.0",
 	"description": "Filament inventory for Bambu Lab printers: knows what is on every spool, deducts every print, checks before you print.",
 	"license": "AGPL-3.0-or-later",
-	"homepage": "https://github.com/OnkelHomie/spulenwerk#readme",
+	"homepage": "https://spulenwerk.github.io",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/OnkelHomie/spulenwerk"
+		"url": "https://github.com/spulenwerk/spulenwerk"
 	},
 	"bugs": {
-		"url": "https://github.com/OnkelHomie/spulenwerk/issues"
+		"url": "https://github.com/spulenwerk/spulenwerk/issues"
 	},
 	"private": true,
 	"type": "module",

@@ -1,6 +1,6 @@
 services:
   spulenwerk:
-    image: ghcr.io/onkelhomie/spulenwerk:latest
+    image: ghcr.io/spulenwerk/spulenwerk:latest
     # To build it yourself, clone the repository and use this line instead:
     # build: .
     container_name: spulenwerk
