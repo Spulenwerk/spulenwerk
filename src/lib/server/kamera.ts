@@ -4,7 +4,8 @@ import { einstellung } from './einstellungen.ts';
 
 const FFMPEG = process.env.FFMPEG ?? 'ffmpeg';
 let ffmpeg = false;
-execFile(FFMPEG, ['-version'], { windowsHide: true }, (e) => { ffmpeg = !e; });
+/** Beim Start einmal nachsehen, sonst fehlt die Kamera beim ersten Seitenaufruf. */
+export const ffmpegSuchen = () => new Promise<void>((fertig) => execFile(FFMPEG, ['-version'], { windowsHide: true, timeout: 10_000 }, (e) => { ffmpeg = !e; fertig(); }));
 export const ffmpegDa = () => ffmpeg;
 export const kameraDa = () => ffmpeg && !!(einstellung('drucker_ip') && einstellung('drucker_code'));
 
