@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+katalog/** linguist-generated
+pnpm-lock.yaml linguist-generated

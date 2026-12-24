@@ -1,0 +1,120 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Types and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with: { version: 10.28.0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test
+
+  packages:
+    name: Build packages
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with: { version: 10.28.0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: sudo apt-get update && sudo apt-get install -y nsis gcc-mingw-w64-x86-64
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: node scripts/paket.mjs
+      - run: cd dist && sha256sum *.exe *.tar.gz > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: |
+            dist/*.exe
+            dist/*.tar.gz
+            dist/SHA256SUMS.txt
+          retention-days: 7
+          compression-level: 0
+
+  windows:
+    name: Install on Windows
+    needs: packages
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: packages }
+      - name: Install, start, stop, uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ordner = "$env:LOCALAPPDATA\Programs\Spulenwerk"; $exe = "$ordner\Spulenwerk.exe"
+          Start-Process (Get-Item Spulenwerk-Setup-*.exe).FullName -ArgumentList '/S' -Wait
+          if (-not (Test-Path $exe)) { throw 'not installed' }
+          if (-not (Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).Spulenwerk) { throw 'autostart is missing' }
+          Start-Process $exe -ArgumentList '--still'
+          $ok = $false
+          foreach ($i in 1..30) { try { if ((Invoke-WebRequest http://127.0.0.1:5180/gesund).Content -eq 'spulenwerk ok') { $ok = $true; break } } catch { }; Start-Sleep 1 }
+          Get-Content "$env:LOCALAPPDATA\Spulenwerk\spulenwerk.log"
+          if (-not $ok) { throw 'does not answer' }
+          # A second setup run is an update while the program is running.
+          Start-Process (Get-Item Spulenwerk-Setup-*.exe).FullName -ArgumentList '/S' -Wait
+          if (Get-Process Spulenwerk -ErrorAction SilentlyContinue) { throw 'the old version is still running' }
+          Start-Process $exe -ArgumentList '--still'; Start-Sleep 8
+          if ((Invoke-WebRequest http://127.0.0.1:5180/gesund).Content -ne 'spulenwerk ok') { throw 'does not answer after the update' }
+          # NSIS copies the uninstaller to a temporary folder and returns at once, unless it is told where to work.
+          Start-Process "$ordner\Uninstall.exe" -ArgumentList '/S', "_?=$ordner" -Wait
+          if (Test-Path $exe) { throw 'not uninstalled' }
+          if ((Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).Spulenwerk) { throw 'autostart is still there' }
+          if (-not (Test-Path "$env:LOCALAPPDATA\Spulenwerk\spulenwerk.sqlite")) { throw 'the data is gone' }
+
+  linux:
+    name: Install on Linux (${{ matrix.arch }})
+    needs: packages
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: packages }
+      - name: Install as a service, update, uninstall
+        run: |
+          tar xzf spulenwerk-*-linux-${{ matrix.arch }}.tar.gz && cd spulenwerk-*/
+          sudo ./install.sh
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:5180/gesund
+          sudo ./install.sh
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:5180/gesund
+          sudo journalctl -u spulenwerk --no-pager
+          sudo ./uninstall.sh
+          sudo test -f /var/lib/spulenwerk/spulenwerk.sqlite
+
+  docker:
+    name: Docker image
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t spulenwerk .
+      - run: |
+          docker run -d --name spulenwerk -p 5180:5180 spulenwerk
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 1 http://127.0.0.1:5180/gesund
+          docker logs spulenwerk

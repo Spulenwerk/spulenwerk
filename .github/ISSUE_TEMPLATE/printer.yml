@@ -1,0 +1,39 @@
+name: Printer report / Drucker melden
+description: Tell us how Spulenwerk works with your printer, also if everything is fine
+labels: [printer]
+title: 'Printer: '
+body:
+  - type: markdown
+    attributes:
+      value: You can write in English or German. **Never post your access code or serial number.**
+  - type: input
+    id: printer
+    attributes:
+      label: Printer, firmware and AMS
+      placeholder: X1C, 01.09.00.00, two AMS
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Spulenwerk version
+      placeholder: 1.0.0
+    validations: { required: true }
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works?
+      options:
+        - label: It connects
+        - label: AMS slots show the right material and color
+        - label: A finished print is deducted with the right grams
+        - label: Temperatures and humidity
+        - label: Camera image
+  - type: dropdown
+    id: start
+    attributes:
+      label: How do you start prints?
+      options: [Through the Bambu cloud, LAN mode, From the printer or SD card, Different ways]
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything odd?

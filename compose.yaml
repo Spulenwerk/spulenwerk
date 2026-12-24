@@ -1,8 +1,8 @@
 services:
   spulenwerk:
-    build: .
-    # Nach der ersten Veröffentlichung statt "build": / After the first release instead of "build":
-    # image: ghcr.io/NAME/spulenwerk:latest
+    image: ghcr.io/onkelhomie/spulenwerk:latest
+    # To build it yourself, clone the repository and use this line instead:
+    # build: .
     container_name: spulenwerk
     restart: unless-stopped
     ports:

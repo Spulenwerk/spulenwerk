@@ -1,42 +1,58 @@
-# Ein Tag wie v1.0.0 baut die Pakete für Windows und Linux, legt die Veröffentlichung an und schiebt das Docker-Image nach ghcr.io.
+# A tag like v1.0.0 runs the whole CI, creates a draft release with the packages and pushes the Docker image to ghcr.io.
 name: Release
 on:
   push:
     tags: ['v*']
 permissions:
-  contents: write
-  packages: write
+  contents: read
+
 jobs:
-  pakete:
+  version:
+    name: Tag matches package.json
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with: { version: 10.28.0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm }
-      - run: sudo apt-get update && sudo apt-get install -y nsis gcc-mingw-w64-x86-64
-      - run: pnpm install --frozen-lockfile
+      - uses: actions/checkout@v7
       - run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
-      - run: pnpm check && pnpm test && pnpm build
-      - run: node scripts/paket.mjs
-      - run: cd dist && sha256sum *.exe *.tar.gz > SHA256SUMS.txt
-      - run: gh release create "$GITHUB_REF_NAME" dist/*.exe dist/*.tar.gz dist/SHA256SUMS.txt --generate-notes --draft
-        env: { GH_TOKEN: '${{ github.token }}' }
-  docker:
+
+  ci:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Draft release
+    needs: ci
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: packages, path: packages }
+      - name: Notes from the changelog
+        run: awk -v v="## ${GITHUB_REF_NAME#v}" '$0==v{an=1;next} /^## /{an=0} an' CHANGELOG.md > notes.md && test -s notes.md
+      - run: gh release create "$GITHUB_REF_NAME" packages/* --draft --title "Spulenwerk ${GITHUB_REF_NAME#v}" --notes-file notes.md
+        env: { GH_TOKEN: '${{ github.token }}' }
+
+  docker:
+    name: Docker image
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
         with: { registry: ghcr.io, username: '${{ github.actor }}', password: '${{ github.token }}' }
-      - uses: docker/metadata-action@v5
+      - uses: docker/metadata-action@v6
         id: meta
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
             type=semver,pattern={{version}}
+            type=semver,pattern={{major}}
             type=raw,value=latest
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with: { context: ., push: true, platforms: 'linux/amd64,linux/arm64', tags: '${{ steps.meta.outputs.tags }}', labels: '${{ steps.meta.outputs.labels }}' }
