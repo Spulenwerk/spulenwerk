@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.1.0
+
+- Spool station (beta): a small touchscreen with an NFC reader to build yourself. Hold up a spool, tap a slot, done. Firmware, case and [build guide](https://spulenwerk.github.io/station/) included
+- Stations are paired with a six-digit code and get their own key, which you can revoke in the settings
+- Paired stations are offered firmware updates over Wi-Fi
+
 ## 1.0.0
 
 First public release.

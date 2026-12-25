@@ -4,6 +4,7 @@
 	import Regionfelder from '#lib/Regionfelder.svelte';
 	import { frisch } from '#lib/frisch.ts';
 	import { t } from '#lib/sprache.ts';
+	import { datum } from '#lib/typen.ts';
 	let { data, form } = $props();
 	const m = $derived(form as { ok?: string; fehler?: string } | null);
 	const s = $derived(data.stand);
@@ -61,6 +62,27 @@
 		<form class="reihe" method="POST" action="?/adresse" use:enhance={() => ({ update }) => update({ reset: false })}><label>{t('Adresse')}<input name="adresse" type="url" autocomplete="off" placeholder="http://192.168.1.20:5180" value={data.adresse} /></label><button class="knopf voll">{t('Speichern')}</button></form>
 	</section>
 
+	<section class="karte" id="station">
+		<h2>{t('Spulenstation')}</h2>
+		<p>{t('Ein kleiner Bildschirm mit NFC-Leser neben dem Drucker: Spule anhalten, Fach antippen, fertig. Zum Selberbauen, mit Gehäuse aus dem 3D-Drucker.')} <a href="https://spulenwerk.github.io/{data.region.sprache === 'de' ? 'de/' : ''}station/" target="_blank" rel="noreferrer">{t('Bauanleitung und Installation')}</a></p>
+		{#each data.station.alle as x, i (x.id)}
+			<form class="station" method="POST" action="?/stationWeg" use:enhance={los}>
+				<input type="hidden" name="id" value={x.id} />
+				<span><strong>{t('Station {0}', i + 1)}</strong><br /><span class="leise">{t('zuletzt gesehen {0}', datum(new Date(x.gesehen_at).toISOString()))}{x.version ? `, ${t('Firmware {0}', x.version)}` : ''}</span></span>
+				<button class="knopf">{t('Entfernen')}</button>
+			</form>
+		{/each}
+		{#if data.station.code}
+			<div class="koppeln" role="status">
+				<p>{t('Trag das auf der Einrichtungsseite der Station ein. Der Code gilt zehn Minuten.')}</p>
+				<dl><dt>{t('Adresse')}</dt><dd>{data.station.adresse || t('die IP-Adresse dieses Rechners im Heimnetz, dahinter :5180')}</dd><dt>{t('Kopplungscode')}</dt><dd class="code">{data.station.code.code.slice(0, 3)} {data.station.code.code.slice(3)}</dd></dl>
+			</div>
+			<form method="POST" action="?/kopplungZu" use:enhance={los}><button class="knopf">{t('Abbrechen')}</button></form>
+		{:else}
+			<form method="POST" action="?/koppeln" use:enhance={los}><button class="knopf voll">{t('Station koppeln')}</button></form>
+		{/if}
+	</section>
+
 	<section class="karte">
 		<h2>{t('Fragen an dein Lager')}</h2>
 		<p>{t('Mit einem eigenen OpenAI-Schlüssel beantwortet eine KI Fragen zu deinem Bestand. Dafür gehen Spulenliste, letzte Drucke und Projektnamen an OpenAI, und OpenAI rechnet mit dir ab.')}</p>
@@ -92,5 +114,7 @@
 	h1 { font-size: clamp(2.1rem, 6vw, 4rem); margin: 8px 0 18px; } h2 { font-size: 1.5rem; margin-bottom: 10px; }
 	.raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 18px; align-items: start; margin-top: 18px; }
 	.karte p { margin: 0 0 14px; max-width: 65ch; } .karte p:last-child { margin: 14px 0 0; } form:not(.reihe) { display: grid; gap: 14px; } form > .knopf { justify-self: start; } code { overflow-wrap: anywhere; }
+	.station { display: flex !important; justify-content: space-between; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--linie); margin-bottom: 14px; }
+	.koppeln { background: var(--wand); border-radius: 5px; padding: 14px; margin-bottom: 14px; } dl { margin: 0; display: grid; gap: 2px; } dt { font-weight: 600; margin-top: 8px; } dd { margin: 0; overflow-wrap: anywhere; } .code { font: 600 2.6rem/1.1 'Barlow Condensed', sans-serif; letter-spacing: .06em; }
 	.haken { display: flex; gap: 12px; align-items: start; font-weight: 400; font-size: 1rem; } .haken input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--tinte); }
 </style>

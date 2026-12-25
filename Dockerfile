@@ -14,6 +14,7 @@ COPY --from=bau /bau/build build
 COPY --from=bau /bau/node_modules node_modules
 COPY katalog katalog
 COPY certs certs
+COPY station/firmware station/firmware
 COPY server.mjs package.json LICENSE THIRD-PARTY.md ./
 ENV NODE_ENV=production SPULENWERK_DATEN=/data PORT=5180
 RUN mkdir /data && chown node:node /data

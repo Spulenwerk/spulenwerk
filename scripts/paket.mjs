@@ -31,7 +31,7 @@ async function node(ziel) {
 /** Programm samt Abhängigkeiten, ohne Entwicklerwerkzeug und ohne Teile für andere Systeme. */
 function programm(o, prebuild) {
 	fs.mkdirSync(o, { recursive: true });
-	for (const f of ['build', 'katalog', 'certs', 'server.mjs', 'package.json', 'pnpm-lock.yaml', 'LICENSE', 'THIRD-PARTY.md']) kopiere(f, path.join(o, f));
+	for (const f of ['build', 'katalog', 'station/firmware', 'certs', 'server.mjs', 'package.json', 'pnpm-lock.yaml', 'LICENSE', 'THIRD-PARTY.md']) kopiere(f, path.join(o, f));
 	lauf('pnpm', ['install', '--prod', '--frozen-lockfile', '--ignore-scripts', '--ignore-workspace', '--config.node-linker=hoisted'], { cwd: o });
 	const sql = path.join(o, 'node_modules/better-sqlite3');
 	for (const weg of ['deps', 'src', 'build']) fs.rmSync(path.join(sql, weg), { recursive: true, force: true });

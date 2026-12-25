@@ -22,6 +22,7 @@ Spulenwerk knows what is left on every filament spool. It listens to your Bambu 
 - **Printer:** recognizes what is in which AMS slot, deducts every print, records temperatures and humidity, shows a live page with camera image
 - **Before printing:** checks colors and grams against the AMS and suggests a matching spool from your shelf
 - **Queue:** sorts planned prints by what you can start right now
+- **Spool station (beta):** a small touchscreen with an NFC reader to [build yourself](https://spulenwerk.github.io/station/): hold up a spool, tap a slot, done
 - **Pauses:** announces planned pauses (for inserts or NFC tags) and sends a message to your phone when the printer stops or finishes, through ntfy or a webhook
 - **Products:** works out cost, a suggested price and profit per print hour, and keeps track of stock and sales
 - **Maintenance:** reminds you by print hours and days

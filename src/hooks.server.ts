@@ -5,6 +5,7 @@ import { verbinde } from '#lib/server/drucker.ts';
 import { spracheRaten } from '#lib/server/einstellungen.ts';
 import { ffmpegSuchen } from '#lib/server/kamera.ts';
 import { lizenzenNachlesen } from '#lib/server/projekte.ts';
+import { stationErlaubt } from '#lib/server/station.ts';
 import { studioBeobachten } from '#lib/server/studio.ts';
 import { region, t } from '#lib/sprache.ts';
 
@@ -13,6 +14,13 @@ export const init: ServerInit = async () => { await ffmpegSuchen(); verbinde(); 
 export const handle: Handle = async ({ event, resolve }) => {
 	const pfad = event.url.pathname;
 	if (pfad === '/gesund') return resolve(event);
+	// Die Spulenstation meldet sich mit ihrem eigenen Schlüssel, nie mit dem Passwort. Er öffnet nur diese Adressen.
+	if (pfad === '/api/station' || pfad.startsWith('/api/station/')) {
+		const h = event.request.headers;
+		if (!eingerichtet()) error(503, t('Richte Spulenwerk zuerst im Browser ein.'));
+		if (pfad !== '/api/station/koppeln' && !stationErlaubt(h.get('authorization'), h.get('x-station-version'))) error(401, t('Diese Station ist nicht gekoppelt.'));
+		return resolve(event);
+	}
 	if (!eingerichtet()) {
 		spracheRaten(event.request.headers.get('accept-language'));
 		if (pfad !== '/einrichtung') redirect(303, '/einrichtung');

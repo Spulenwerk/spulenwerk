@@ -22,6 +22,7 @@ Spulenwerk weiß, wie viel auf jeder Filamentspule noch drauf ist. Es hört dein
 - **Drucker:** erkennt, was in welchem AMS-Slot steckt, bucht jeden Druck ab, zeichnet Temperaturen und Feuchte auf, zeigt eine Live-Seite mit Kamerabild
 - **Vor dem Druck:** vergleicht Farben und Gramm mit dem AMS und schlägt eine passende Spule aus deinem Regal vor
 - **Warteschlange:** sortiert geplante Drucke danach, was sofort geht
+- **Spulenstation (Beta):** ein kleiner Touchscreen mit NFC-Leser zum [Selberbauen](https://spulenwerk.github.io/de/station/): Spule anhalten, Fach antippen, fertig
 - **Pausen:** kündigt geplante Pausen an (für Einleger oder NFC-Tags) und meldet sich auf dem Handy, wenn der Drucker anhält oder fertig ist, über ntfy oder einen Webhook
 - **Produkte:** rechnet Kosten, einen Preisvorschlag und den Gewinn je Druckstunde aus und führt Lager und Verkäufe
 - **Wartung:** erinnert nach Druckstunden und Tagen

@@ -6,13 +6,15 @@ import { einstellung, entferne, regionSetzen, setze } from '#lib/server/einstell
 import { MODELL } from '#lib/server/frage.ts';
 import { ffmpegDa } from '#lib/server/kamera.ts';
 import { melden } from '#lib/server/meldung.ts';
-import { DATEN } from '#lib/server/pfade.ts';
+import { DATEN, heimnetz } from '#lib/server/pfade.ts';
+import { firmwareVersion, koppelcode, kopplungOffen, kopplungZu, stationen, stationWeg } from '#lib/server/station.ts';
 import { studioAn, studioDa } from '#lib/server/studio.ts';
 import { druckerSpeichern } from '#lib/server/zugang.ts';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
 import { t } from '#lib/sprache.ts';
 
-export const load: PageServerLoad = () => ({
+export const load: PageServerLoad = ({ url }) => ({
+	station: { code: kopplungOffen(), alle: stationen(), firmware: firmwareVersion(), adresse: heimnetz(url) },
 	drucker: { ip: einstellung('drucker_ip') ?? '', sn: einstellung('drucker_sn') ?? '', code: !!einstellung('drucker_code') }, stand: druckerStand(), ffmpeg: ffmpegDa(),
 	meldung: { url: !!einstellung('meldung_url'), art: einstellung('meldung_art') ?? 'ntfy' }, adresse: einstellung('adresse') ?? '',
 	openai: { da: !!einstellung('openai_key'), modell: einstellung('openai_modell') ?? '', standard: MODELL },
@@ -63,6 +65,9 @@ export const actions: Actions = {
 		setze('openai_modell', text(f, 'modell'));
 		return t('Gespeichert.');
 	}),
+	koppeln: mit(() => { koppelcode(); return ''; }),
+	kopplungZu: mit(() => { kopplungZu(); return ''; }),
+	stationWeg: mit((f) => { stationWeg(Number(text(f, 'id'))); return t('Station entfernt. Sie kommt jetzt nicht mehr an deine Daten.'); }),
 	studio: mit((f) => { setze('studio', f.has('an') ? '1' : '0'); return t('Gespeichert.'); }),
 	passwort: mit(async (f, { cookies, url }) => {
 		if (OHNE) return '';

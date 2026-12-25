@@ -1,0 +1,15 @@
+# Beispiel: bekannte Spule umstecken, dann ohne Netz. HZ83 durch einen vorhandenen Code ersetzen.
+lauf 200
+bild 1_start
+sticker 04AA HZ83
+bild 2_spule
+tipp 150 140
+bild 3_fertig
+lauf 4000
+wlan 0
+sticker 04AA HZ83
+tipp 50 140
+bild 4_ohne_netz
+wlan 1
+lauf 500
+bild 5_nachgereicht

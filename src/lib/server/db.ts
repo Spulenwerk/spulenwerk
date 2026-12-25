@@ -140,7 +140,9 @@ const MIGRATIONEN = [
 	CREATE TABLE shop_posten (id TEXT PRIMARY KEY, daten TEXT NOT NULL, gedruckt INTEGER NOT NULL DEFAULT 0, seit TEXT NOT NULL);`,
 	// Anmeldung im Browser. Gespeichert wird nur die Prüfsumme des Sitzungsschlüssels.
 	`CREATE TABLE sitzungen (hash TEXT PRIMARY KEY, created_at INTEGER NOT NULL, gesehen_at INTEGER NOT NULL);
-	DROP TABLE renders; DROP TABLE shop_posten;`
+	DROP TABLE renders; DROP TABLE shop_posten;`,
+	// Gekoppelte Spulenstationen. Auch hier nur die Prüfsumme des Schlüssels.
+	`CREATE TABLE stationen (id INTEGER PRIMARY KEY AUTOINCREMENT, hash TEXT NOT NULL UNIQUE, version TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, gesehen_at INTEGER NOT NULL);`
 ];
 const stand = db.pragma('user_version', { simple: true }) as number;
 if (stand > MIGRATIONEN.length) throw new Error('Die Datenbank stammt aus einer neueren Version von Spulenwerk. / This database was created by a newer version of Spulenwerk.');

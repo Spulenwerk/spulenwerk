@@ -24,9 +24,22 @@ jobs:
       - run: pnpm check
       - run: pnpm test
 
+  station:
+    name: Spool station firmware
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install platformio==6.2.0
+      - run: cd station && pio run && ./test.sh
+      # The packages must offer the version the sources say.
+      - run: cmp station/version.txt station/firmware/version.txt && test -s station/firmware/firmware.bin
+
   packages:
     name: Build packages
-    needs: test
+    needs: [test, station]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -3,3 +3,6 @@
 *.ico binary
 katalog/** linguist-generated
 pnpm-lock.yaml linguist-generated
+*.stl binary
+*.3mf binary
+*.bin binary
