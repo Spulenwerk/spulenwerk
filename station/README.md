@@ -9,7 +9,7 @@ A touchscreen with an NFC reader next to the printer. Hold up a spool, tap a slo
 | Screen | Freenove FNK0104B: ESP32-S3, 2.8" IPS with capacitive touch, 16 MB flash, 8 MB PSRAM |
 | Reader | PN532 V3 on the "I2C" socket (SCL = IO15, SDA = IO16), switch 1 ON, switch 2 OFF |
 | Stickers | NTAG213 or NTAG215 with `http(s)://<your Spulenwerk>/s/<CODE>`, the same ones your phone opens |
-| Case | Print files in `case/` |
+| Case | Print files in `case/`, also on [MakerWorld](https://makerworld.com/models/3912495) |
 
 > **Beta.** Version 2.0 of the firmware has been tested against a real server in a simulation, not yet on the hardware. Nobody has printed the case yet. If you build one, [tell us how it went](https://github.com/spulenwerk/spulenwerk/issues).
 
